@@ -10,65 +10,65 @@ spring:
               enabled: true
               lower-case-service-id: true
           routes:
-            - id: iam-services
+            - id: iam-service
               uri: lb://iam-service
               predicates:
                 - Path=/api/v1/auth/**, /api/v1/users/**
               filters:
                 - name: CircuitBreaker
                   args:
-                    name: iam-services-cb
-                    fallbackUri: forward:/fallback/iam-services
+                    name: iam-service-cb
+                    fallbackUri: forward:/fallback/iam-service
 
-            - id: student-services
-              uri: lb://student-services
+            - id: student-service
+              uri: lb://student-service
               predicates:
                 - Path=/api/v1/students/**, /api/v1/student-documents/**, /api/v1/theses/**
               filters:
                 - name: CircuitBreaker
                   args:
-                    name: student-services-cb
-                    fallbackUri: forward:/fallback/student-services
+                    name: student-service-cb
+                    fallbackUri: forward:/fallback/student-service
 
-            - id: faculty-services
-              uri: lb://faculty-services
+            - id: faculty-service
+              uri: lb://faculty-service
               predicates:
                 - Path=/api/v1/faculties/**, /api/v1/departments/**, /api/v1/workloads/**, /api/v1/research-projects/**
               filters:
                 - name: CircuitBreaker
                   args:
-                    name: faculty-services-cb
-                    fallbackUri: forward:/fallback/faculty-services
+                    name: faculty-service-cb
+                    fallbackUri: forward:/fallback/faculty-service
 
-            - id: curriculum-services
-              uri: lb://curriculum-services
+            - id: curriculum-service
+              uri: lb://curriculum-service
               predicates:
                 - Path=/api/v1/courses/**, /api/v1/curriculums/**, /api/v1/exams/**, /api/v1/grades/**
               filters:
                 - name: CircuitBreaker
                   args:
-                    name: curriculum-services-cb
-                    fallbackUri: forward:/fallback/curriculum-services
+                    name: curriculum-service-cb
+                    fallbackUri: forward:/fallback/curriculum-service
 
-            - id: compliance-services
-              uri: lb://compliance-services
+            - id: compliance-service
+              uri: lb://compliance-service
               predicates:
                 - Path=/api/v1/audits/**, /api/v1/compliance-records/**,/api/v1/reports/**
               filters:
                 - name: CircuitBreaker
                   args:
-                    name: compliance-services-cb
-                    fallbackUri: forward:/fallback/compliance-services
+                    name: compliance-service-cb
+                    fallbackUri: forward:/fallback/compliance-service
 
-            - id: notification-services
-              uri: lb://notification-services
+            - id: notification-service
+              uri: lb://notification-service
               predicates:
                 - Path=/api/v1/notifications/**
               filters:
                 - name: CircuitBreaker
                   args:
-                    name: notification-services-cb
-                    fallbackUri: forward:/fallback/notification-services
+                    name: notification-service-cb
+                    fallbackUri: forward:/fallback/notification-service
 
 eureka:
   client:
@@ -86,37 +86,37 @@ management:
 resilience4j:
   circuitbreaker:
     instances:
-      iam-services-cb:
+      iam-service-cb:
         sliding-window-size: 10
         failure-rate-threshold: 50
         wait-duration-in-open-state: 10s
         permitted-number-of-calls-in-half-open-state: 3
         automatic-transition-from-open-to-half-open-enabled: true
-      student-services-cb:
+      student-service-cb:
         sliding-window-size: 10
         failure-rate-threshold: 50
         wait-duration-in-open-state: 10s
         permitted-number-of-calls-in-half-open-state: 3
         automatic-transition-from-open-to-half-open-enabled: true
-      faculty-services-cb:
+      faculty-service-cb:
         sliding-window-size: 10
         failure-rate-threshold: 50
         wait-duration-in-open-state: 10s
         permitted-number-of-calls-in-half-open-state: 3
         automatic-transition-from-open-to-half-open-enabled: true
-      curriculum-services-cb:
+      curriculum-service-cb:
         sliding-window-size: 10
         failure-rate-threshold: 50
         wait-duration-in-open-state: 10s
         permitted-number-of-calls-in-half-open-state: 3
         automatic-transition-from-open-to-half-open-enabled: true
-      compliance-services-cb:
+      compliance-service-cb:
         sliding-window-size: 10
         failure-rate-threshold: 50
         wait-duration-in-open-state: 10s
         permitted-number-of-calls-in-half-open-state: 3
         automatic-transition-from-open-to-half-open-enabled: true
-      notification-services-cb:
+      notification-service-cb:
         sliding-window-size: 10
         failure-rate-threshold: 50
         wait-duration-in-open-state: 10s
@@ -124,17 +124,17 @@ resilience4j:
         automatic-transition-from-open-to-half-open-enabled: true
   timelimiter:
     instances:
-      iam-services-cb:
+      iam-service-cb:
         timeout-duration: 5s
-      student-services-cb:
+      student-service-cb:
         timeout-duration: 5s
-      faculty-services-cb:
+      faculty-service-cb:
         timeout-duration: 5s
-      curriculum-services-cb:
+      curriculum-service-cb:
         timeout-duration: 5s
-      compliance-services-cb:
+      compliance-service-cb:
         timeout-duration: 5s
-      notification-services-cb:
+      notification-service-cb:
         timeout-duration: 5s
 
 logging:
