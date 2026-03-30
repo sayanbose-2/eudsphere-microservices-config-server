@@ -1,0 +1,143 @@
+spring:  
+  main:
+    web-application-type: reactive
+  cloud:
+    gateway:
+      server:
+        webflux:
+          discovery:
+            locator:
+              enabled: true
+              lower-case-service-id: true
+          routes:
+            - id: iam-services
+              uri: lb://iam-service
+              predicates:
+                - Path=/api/v1/auth/**, /api/v1/users/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: iam-services-cb
+                    fallbackUri: forward:/fallback/iam-services
+
+            - id: student-services
+              uri: lb://student-services
+              predicates:
+                - Path=/api/v1/students/**, /api/v1/student-documents/**, /api/v1/theses/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: student-services-cb
+                    fallbackUri: forward:/fallback/student-services
+
+            - id: faculty-services
+              uri: lb://faculty-services
+              predicates:
+                - Path=/api/v1/faculties/**, /api/v1/departments/**, /api/v1/workloads/**, /api/v1/research-projects/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: faculty-services-cb
+                    fallbackUri: forward:/fallback/faculty-services
+
+            - id: curriculum-services
+              uri: lb://curriculum-services
+              predicates:
+                - Path=/api/v1/courses/**, /api/v1/curriculums/**, /api/v1/exams/**, /api/v1/grades/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: curriculum-services-cb
+                    fallbackUri: forward:/fallback/curriculum-services
+
+            - id: compliance-services
+              uri: lb://compliance-services
+              predicates:
+                - Path=/api/v1/audits/**, /api/v1/compliance-records/**,/api/v1/reports/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: compliance-services-cb
+                    fallbackUri: forward:/fallback/compliance-services
+
+            - id: notification-services
+              uri: lb://notification-services
+              predicates:
+                - Path=/api/v1/notifications/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: notification-services-cb
+                    fallbackUri: forward:/fallback/notification-services
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    registry-fetch-interval-seconds: 5
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, metrics, gateway
+
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      iam-services-cb:
+        sliding-window-size: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+        automatic-transition-from-open-to-half-open-enabled: true
+      student-services-cb:
+        sliding-window-size: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+        automatic-transition-from-open-to-half-open-enabled: true
+      faculty-services-cb:
+        sliding-window-size: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+        automatic-transition-from-open-to-half-open-enabled: true
+      curriculum-services-cb:
+        sliding-window-size: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+        automatic-transition-from-open-to-half-open-enabled: true
+      compliance-services-cb:
+        sliding-window-size: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+        automatic-transition-from-open-to-half-open-enabled: true
+      notification-services-cb:
+        sliding-window-size: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+        automatic-transition-from-open-to-half-open-enabled: true
+  timelimiter:
+    instances:
+      iam-services-cb:
+        timeout-duration: 5s
+      student-services-cb:
+        timeout-duration: 5s
+      faculty-services-cb:
+        timeout-duration: 5s
+      curriculum-services-cb:
+        timeout-duration: 5s
+      compliance-services-cb:
+        timeout-duration: 5s
+      notification-services-cb:
+        timeout-duration: 5s
+
+logging:
+  level:
+    org.springframework.cloud.gateway: INFO
+    com.edusphere.api_gateway: DEBUG
