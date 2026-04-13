@@ -69,7 +69,7 @@ spring:
                 - RemoveRequestHeader=Connection
               metadata:
                 response-timeout: -1
-                connect-timeout: 30000
+                connect-timeout: 51730
 
             - id: notification-service
               uri: lb://notification-service
